@@ -28,7 +28,7 @@ require_once RCFS_PATH . 'constants.php';
 // GitHub auto-updates (admin, cron and WP-CLI only — no need to load on front-end requests).
 if ( is_admin() || ( defined( 'DOING_CRON' ) && DOING_CRON ) || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 	require_once RCFS_PATH . 'includes/class-github-updater.php';
-	new Remove_Category_From_Slug\Github_Updater();
+	new Remove_Category_From_Slug\Github_Updater( RCFS_FILE, Remove_Category_From_Slug\UPDATER_GITHUB_REPO, RCFS_VERSION, 'rcfs_updater_enabled' );
 }
 
 register_activation_hook( __FILE__, 'rcfs_flush_rules' );

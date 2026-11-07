@@ -26,13 +26,8 @@ const QUERY_VAR_REDIRECT = 'category_redirect';
 const DEFAULT_CATEGORY_BASE = 'category';
 
 /**
- * GitHub updater.
+ * GitHub repository the updater checks for releases.
  *
  * @since 1.1.0
  */
-const UPDATER_GITHUB_REPO       = 'headwalluk/remove-category-from-slug';
-const UPDATER_CACHE_TTL         = 12 * HOUR_IN_SECONDS;
-const UPDATER_CACHE_KEY         = 'rcfs_github_release';
-const UPDATER_FAILURE_CACHE_KEY = 'rcfs_github_failed';
-const UPDATER_FAILURE_CACHE_TTL = HOUR_IN_SECONDS;
-const UPDATER_REQUEST_TIMEOUT   = 10;
+const UPDATER_GITHUB_REPO = 'headwalluk/remove-category-from-slug';

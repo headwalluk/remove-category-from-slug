@@ -26,6 +26,21 @@ error. The release workflow refuses to build a tag unless the header, the consta
 `readme.txt` stable tag all match it, because a mismatch makes every site see an update that
 never goes away.
 
+## Forcing a fresh check
+
+To check GitHub now instead of waiting for the cache to expire:
+
+```bash
+wp transient delete remove_category_from_slug_github_release
+wp transient delete remove_category_from_slug_github_failed
+wp transient delete update_plugins --network
+wp plugin list --name=remove-category-from-slug --fields=name,version,update,update_version
+```
+
+`remove_category_from_slug_github_failed` is set for an hour after a failed lookup, and the
+updater makes no new request while it exists. The last command runs the fresh check; visiting
+**Dashboard → Updates** in the WordPress admin does the same.
+
 ## Logging
 
 Failures (HTTP errors, malformed responses, a release with no matching zip) are always written

@@ -13,7 +13,6 @@ namespace Remove_Category_From_Slug;
 // Bail out if not invoked by WordPress's uninstall handler.
 defined( 'WP_UNINSTALL_PLUGIN' ) || die();
 
-require_once __DIR__ . '/constants.php';
+require_once __DIR__ . '/includes/class-github-updater.php';
 
-delete_transient( UPDATER_CACHE_KEY );
-delete_transient( UPDATER_FAILURE_CACHE_KEY );
+Github_Updater::delete_cache( basename( __DIR__ ) );

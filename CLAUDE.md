@@ -64,7 +64,7 @@ wp eval 'var_dump( rcfs_filter_yoast_canonical( null ) );'                      
 ```
 
 Test the **defensive** path as well as the happy one, and reset any state you touch
-(`wp transient delete rcfs_github_release`).
+(`wp transient delete remove_category_from_slug_github_release`).
 
 ## Architecture
 
@@ -88,9 +88,24 @@ Rewrite rules are flushed on activation, deactivation, and `created_category` / 
 | File | Purpose |
 |------|---------|
 | `remove-category-from-slug.php` | Plugin header, version constant, hook registration, rewrite/redirect/canonical callbacks |
-| `constants.php` | Namespaced constants: query var, default category base, updater settings |
-| `includes/class-github-updater.php` | In-plugin updater: checks GitHub Releases and feeds the WordPress update transient. Holds the `log()` / `log_error()` split |
-| `uninstall.php` | Deletes the updater's cached release transients. The plugin stores nothing else |
+| `constants.php` | Namespaced constants: query var, default category base, updater repository |
+| `includes/class-github-updater.php` | In-plugin updater: checks GitHub Releases and feeds the WordPress update transient. A verbatim copy of quick-2fa's; see **GitHub Updater**. Holds the `log()` / `log_error()` split |
+| `uninstall.php` | Deletes the updater's cached release transients via `Github_Updater::delete_cache()`. The plugin stores nothing else |
+
+### GitHub Updater
+
+`includes/class-github-updater.php` is quick-2fa's file with only the `namespace` and
+`@package` lines changed. Never edit it here: fix it in quick-2fa (see "Porting the GitHub
+updater" in its `CLAUDE.md`), then copy it back. Check for drift with:
+
+```bash
+QUICK_2FA_PATH=../quick-2fa
+diff <(grep -v '^namespace \|@package ' "${QUICK_2FA_PATH}/includes/class-github-updater.php") \
+     <(grep -v '^namespace \|@package ' includes/class-github-updater.php)
+```
+
+Everything plugin-specific is passed to its constructor in `remove-category-from-slug.php`.
+Its cache transients are named from the plugin slug.
 
 ## Public Contracts
 
@@ -102,7 +117,7 @@ Treat these as contracts whether or not they are documented:
 | `rcfs_updater_enabled` filter | renamed or removed |
 | `category_redirect` query var | renamed. It is public, so it also arrives from query strings |
 | Generated URLs (`/<parent>/<child>/`, paged, feed) | changed. Every inbound link and search ranking depends on them |
-| Transient keys `rcfs_github_release`, `rcfs_github_failed` | a constant's **value** changes; old caches are orphaned |
+| Transient keys `remove_category_from_slug_github_release`, `remove_category_from_slug_github_failed` | the plugin slug changes, or the updater's naming scheme does; old caches are orphaned. Named `rcfs_github_*` in 1.1.0 |
 
 Take the additive path, deprecate rather than rename (`apply_filters_deprecated()`), and record
 any change here in `CHANGELOG.md`. If you can't tell whether outside code depends on something,
