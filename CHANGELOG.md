@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-11-07
+
+### Changed
+- The GitHub updater is now a verbatim copy of the shared Headwall updater, configured from the main plugin file. No behaviour change: `rcfs_updater_enabled` works as before.
+- The updater's cache transients are renamed from `rcfs_github_release` / `rcfs_github_failed` to `remove_category_from_slug_github_release` / `remove_category_from_slug_github_failed`. They hold only cached release data; the old ones expire on their own within 12 hours, and the first check after upgrading makes one fresh GitHub request.
+- `docs/updates.md` now shows how to force a fresh update check.
+
 ## [1.1.0] - 2026-10-05
 
 ### Added

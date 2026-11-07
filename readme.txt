@@ -4,7 +4,7 @@ Tags: category, permalinks, rewrite, slug, seo
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,10 @@ The custom rewrite rules are removed and WordPress regenerates the default rules
 
 == Changelog ==
 
+= 1.1.1 =
+* Changed: the GitHub updater now uses the shared Headwall updater. No change in behaviour; `rcfs_updater_enabled` works as before.
+* Changed: the updater's cached release data is stored under new transient names. The old cache expires on its own.
+
 = 1.1.0 =
 * Added: in-plugin GitHub updater. Disable with the `rcfs_updater_enabled` filter.
 * Fixed: a request with `?category_redirect[]=` no longer causes a fatal error.
@@ -70,6 +74,9 @@ The custom rewrite rules are removed and WordPress regenerates the default rules
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Maintenance release. Updates the built-in GitHub updater; no change to URLs or redirects.
 
 = 1.1.0 =
 Requires PHP 8.2. Fixes a fatal error triggered by a crafted query string, and adds automatic updates from GitHub. Sites on 1.0.x must install this release manually once.
