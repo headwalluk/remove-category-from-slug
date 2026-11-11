@@ -18,7 +18,7 @@ libraries, settings pages or admin notices, the scope has drifted.
 
 - **Namespace:** `Remove_Category_From_Slug` for constants and classes · **Text domain:**
   `remove-category-from-slug` (no user-facing strings yet) · **Prefixes:** `rcfs_`, `RCFS_`
-- **PHP / WordPress floor:** 8.2 / 6.2, the skill's default
+- **PHP / WordPress floor:** 8.2 / 6.9, the skill's default
 - **No build system:** no npm, no Composer, no bundler
 
 **Global functions, by contract.** The hook callbacks are global `rcfs_*` functions in the main

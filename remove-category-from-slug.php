@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/headwalluk/remove-category-from-slug
  * Description:       Removes the "/category/" base from category archive URLs and 301-redirects the old URLs.
  * Version:           1.1.1
- * Requires at least: 6.2
+ * Requires at least: 6.9
  * Requires PHP:      8.2
  * Author:            Paul Faulkner
  * Author URI:        https://headwall-hosting.com
