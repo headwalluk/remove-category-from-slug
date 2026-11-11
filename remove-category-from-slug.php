@@ -4,13 +4,14 @@
  * Plugin URI:        https://github.com/headwalluk/remove-category-from-slug
  * Description:       Removes the "/category/" base from category archive URLs and 301-redirects the old URLs.
  * Version:           1.1.1
- * Requires at least: 6.0
+ * Requires at least: 6.2
  * Requires PHP:      8.2
  * Author:            Paul Faulkner
  * Author URI:        https://headwall-hosting.com
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       remove-category-from-slug
+ * Domain Path:       /languages
  *
  * @package Remove_Category_From_Slug
  */
@@ -38,6 +39,7 @@ add_action( 'created_category', 'rcfs_flush_rules' );
 add_action( 'edited_category', 'rcfs_flush_rules' );
 add_action( 'delete_category', 'rcfs_flush_rules' );
 add_action( 'init', 'rcfs_override_permastruct' );
+add_action( 'init', 'rcfs_load_textdomain' );
 
 add_filter( 'category_rewrite_rules', 'rcfs_category_rewrite_rules' );
 add_filter( 'query_vars', 'rcfs_register_query_vars' );
@@ -62,6 +64,15 @@ function rcfs_flush_rules(): void {
 function rcfs_deactivate(): void {
 	remove_filter( 'category_rewrite_rules', 'rcfs_category_rewrite_rules' );
 	rcfs_flush_rules();
+}
+
+/**
+ * Load the plugin's translations from languages/.
+ *
+ * @since 1.2.0
+ */
+function rcfs_load_textdomain(): void {
+	load_plugin_textdomain( 'remove-category-from-slug', false, dirname( RCFS_BASENAME ) . '/languages' );
 }
 
 /**
@@ -90,6 +101,10 @@ function rcfs_category_rewrite_rules( mixed $category_rewrite ): array { // phpc
 	$categories = get_categories( array( 'hide_empty' => false ) );
 
 	foreach ( $categories as $category ) {
+		if ( ! ( $category instanceof \WP_Term ) ) {
+			continue;
+		}
+
 		$slug = $category->slug;
 
 		if ( $category->parent === $category->cat_ID ) {

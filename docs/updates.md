@@ -22,8 +22,8 @@ attached to it.
 
 The installed version is read from the plugin file's `Version:` header — the value WordPress
 itself shows — and not the `RCFS_VERSION` constant. If the two disagree, the updater logs an
-error. The release workflow refuses to build a tag unless the header, the constant and the
-`readme.txt` stable tag all match it, because a mismatch makes every site see an update that
+error. The release workflow refuses to build a tag unless the header and the constant both match it,
+because a mismatch makes every site see an update that
 never goes away.
 
 ## Forcing a fresh check
