@@ -19,11 +19,6 @@ msgstr ""
 msgid "Remove Category from Slug"
 msgstr "Remove Category from Slug"
 
-#. Plugin URI of the plugin
-#: remove-category-from-slug.php
-msgid "https://github.com/headwalluk/remove-category-from-slug"
-msgstr "https://github.com/headwalluk/remove-category-from-slug"
-
 #. Description of the plugin
 #: remove-category-from-slug.php
 msgid "Removes the \"/category/\" base from category archive URLs and 301-redirects the old URLs."
@@ -34,7 +29,12 @@ msgstr "Removes the \"/category/\" base from category archive URLs and 301-redir
 msgid "Paul Faulkner"
 msgstr "Paul Faulkner"
 
+#. Plugin URI of the plugin
+#: remove-category-from-slug.php
+msgid "https://headwall-hosting.com/plugins/remove-category-from-slug/"
+msgstr "https://headwall-hosting.com/plugins/remove-category-from-slug/"
+
 #. Author URI of the plugin
 #: remove-category-from-slug.php
-msgid "https://headwall-hosting.com"
-msgstr "https://headwall-hosting.com"
+msgid "https://headwall-hosting.com/a-web-guys-blog/"
+msgstr "https://headwall-hosting.com/a-web-guys-blog/"

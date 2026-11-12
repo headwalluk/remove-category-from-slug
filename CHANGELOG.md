@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The plugin loads its translations from `languages/`, with a British English (`en_GB`) translation of the plugin header.
 
 ### Changed
+- The plugin and author links on the Plugins screen now go to the plugin's page and the author's page on headwall-hosting.com.
 - Minimum WordPress version raised from 6.0 to 6.9.
 - Building the rewrite rules skips anything in the category list that isn't a term, in case another plugin filters it.
 - `CLAUDE.md` now follows the shared Headwall plugin conventions and holds only what is specific to this plugin.
