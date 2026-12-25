@@ -58,7 +58,7 @@ GitHub updater is constructed there, on admin, cron and WP-CLI requests only.
 1. **`init` → override the category permastruct.** `$wp_rewrite->extra_permastructs['category']['struct'] = '%category%'` makes `get_category_link()` return the bare slug.
 2. **`category_rewrite_rules` → rebuild rules per category.** Three rules per category (root, paged, feed) on the bare slug, with parent slugs joined by `/` via `get_category_parents()`.
 3. **301 redirect for old URLs.** A catch-all rule maps `/<old_base>/(.*)` to the `category_redirect` query var; the `request` filter redirects it with `wp_safe_redirect()`.
-4. **`wpseo_canonical`:** on category archives, replaces Yoast SEO's cached `/category/` canonical with `get_category_link()`.
+4. **`wpseo_canonical`:** on category archives, replaces Yoast SEO's cached `/category/` canonical with `get_category_link()` plus the page number. A custom canonical or `false` is left alone.
 5. **`init` → load the text domain.**
 
 Rewrite rules are flushed on activation, deactivation, and `created_category` / `edited_category` / `delete_category`.

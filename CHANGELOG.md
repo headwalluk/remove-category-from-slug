@@ -17,6 +17,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Building the rewrite rules skips anything in the category list that isn't a term, in case another plugin filters it.
 - `CLAUDE.md` now follows the shared Headwall plugin conventions and holds only what is specific to this plugin.
 
+### Fixed
+- With Yoast SEO active, page 2 onwards of a category archive now has its own URL as the canonical (`/news/page/2/`) instead of pointing at page 1. Since 1.0.1.
+- A canonical URL typed into Yoast SEO for a category is no longer overwritten. Since 1.0.1.
+- When other code returns `false` from `wpseo_canonical` to omit the canonical, the plugin no longer puts one back on category archives. Since 1.0.1.
+- Paged category archives work on sites that change WordPress's pagination base from `page`. Since 1.0.0.
+- Deactivating the plugin no longer makes posts and pages return 404 until the permalinks are next saved. Since 1.0.0.
+- Deleting several categories in one request no longer leaves rewrite rules behind for the deleted ones. Since 1.0.0.
+
 ### Removed
 - `readme.txt`. The plugin isn't distributed through WordPress.org, and the updater builds its details panel from the plugin header. `README.md` and `docs/` hold its content, and release builds now check only the plugin header and `RCFS_VERSION` against the tag.
 

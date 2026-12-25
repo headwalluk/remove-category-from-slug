@@ -44,7 +44,7 @@ add_action( 'init', 'rcfs_load_textdomain' );
 add_filter( 'category_rewrite_rules', 'rcfs_category_rewrite_rules' );
 add_filter( 'query_vars', 'rcfs_register_query_vars' );
 add_filter( 'request', 'rcfs_redirect_old_urls' );
-add_filter( 'wpseo_canonical', 'rcfs_filter_yoast_canonical' );
+add_filter( 'wpseo_canonical', 'rcfs_filter_yoast_canonical', 10, 2 );
 
 /**
  * Flush rewrite rules. Called on activation and whenever categories change.
@@ -57,12 +57,24 @@ function rcfs_flush_rules(): void {
 }
 
 /**
- * On deactivation, drop our custom rules before flushing so WordPress regenerates the defaults.
+ * On deactivation, drop our rules and restore core's category permastruct before flushing.
  *
  * @since 1.0.0
  */
 function rcfs_deactivate(): void {
+	global $wp_rewrite;
+
 	remove_filter( 'category_rewrite_rules', 'rcfs_category_rewrite_rules' );
+
+	// An earlier flush in this request has already merged our rules in.
+	$wp_rewrite->extra_rules_top = array_diff_key( $wp_rewrite->extra_rules_top, rcfs_category_rewrite_rules( array() ) );
+
+	// With the bare "%category%" struct, core would save a catch-all rule that hides every post and page.
+	$taxonomy = get_taxonomy( 'category' );
+	if ( $taxonomy instanceof \WP_Taxonomy ) {
+		$taxonomy->add_rewrite_rules();
+	}
+
 	rcfs_flush_rules();
 }
 
@@ -97,6 +109,9 @@ function rcfs_override_permastruct(): void {
  * @return array<string, string>
  */
 function rcfs_category_rewrite_rules( mixed $category_rewrite ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Filter signature; core's rules are replaced, not extended.
+	global $wp_rewrite;
+	static $previous_rules = array();
+
 	$rules      = array();
 	$categories = get_categories( array( 'hide_empty' => false ) );
 
@@ -120,15 +135,19 @@ function rcfs_category_rewrite_rules( mixed $category_rewrite ): array { // phpc
 			}
 		}
 
-		$rules[ '(' . $slug . ')/(?:feed/)?(feed|rdf|rss|rss2|atom)/?$' ] = 'index.php?category_name=$matches[1]&feed=$matches[2]';
-		$rules[ '(' . $slug . ')/page/?([0-9]{1,})/?$' ]                  = 'index.php?category_name=$matches[1]&paged=$matches[2]';
-		$rules[ '(' . $slug . ')/?$' ]                                    = 'index.php?category_name=$matches[1]';
+		$rules[ '(' . $slug . ')/(?:feed/)?(feed|rdf|rss|rss2|atom)/?$' ]                = 'index.php?category_name=$matches[1]&feed=$matches[2]';
+		$rules[ '(' . $slug . ')/' . $wp_rewrite->pagination_base . '/?([0-9]{1,})/?$' ] = 'index.php?category_name=$matches[1]&paged=$matches[2]';
+		$rules[ '(' . $slug . ')/?$' ] = 'index.php?category_name=$matches[1]';
 	}
 
 	$old_base = (string) get_option( 'category_base' );
 	$old_base = '' !== $old_base ? trim( $old_base, '/' ) : Remove_Category_From_Slug\DEFAULT_CATEGORY_BASE;
 
 	$rules[ $old_base . '/(.*)$' ] = 'index.php?' . Remove_Category_From_Slug\QUERY_VAR_REDIRECT . '=$matches[1]';
+
+	// Core merges these into extra_rules_top and never empties it, so a second flush in one process keeps dropped rules.
+	$wp_rewrite->extra_rules_top = array_diff_key( $wp_rewrite->extra_rules_top, array_diff_key( $previous_rules, $rules ) );
+	$previous_rules              = $rules;
 
 	return $rules;
 }
@@ -175,24 +194,39 @@ function rcfs_redirect_old_urls( mixed $query_vars ): mixed {
 }
 
 /**
- * Re-point Yoast SEO's canonical URL at the bare-slug category link.
+ * Re-point Yoast SEO's canonical URL at the bare-slug category link, keeping the page number.
  *
  * Yoast caches term permalinks in its indexables, so it keeps emitting "/category/<slug>/".
  * See docs/how-it-works.md.
  *
  * @since 1.0.1
  *
- * @param mixed $canonical The canonical URL Yoast computed, or false to omit it.
- * @return mixed The bare-slug link on category archives, otherwise $canonical unchanged.
+ * @param mixed $canonical    The canonical URL Yoast computed, or false to omit it.
+ * @param mixed $presentation Yoast's Indexable_Presentation, whose model holds the category's custom canonical.
+ * @return mixed The bare-slug link to the current page on category archives. $canonical unchanged elsewhere,
+ *               when it is false, or when the category has a custom canonical.
  */
-function rcfs_filter_yoast_canonical( mixed $canonical ): mixed {
-	$result = $canonical;
+function rcfs_filter_yoast_canonical( mixed $canonical, mixed $presentation = null ): mixed {
+	global $wp_rewrite;
 
-	if ( is_category() ) {
+	$result               = $canonical;
+	$has_custom_canonical = is_object( $presentation ) && ! empty( $presentation->model->canonical );
+
+	if ( false !== $canonical && ! $has_custom_canonical && is_category() ) {
 		$category_link = get_category_link( get_queried_object_id() );
 
 		if ( is_string( $category_link ) && '' !== $category_link ) {
-			$result = $category_link;
+			$result      = $category_link;
+			$page_number = (int) get_query_var( 'paged' );
+
+			if ( $page_number <= 1 ) {
+				// Page 1 is the category link itself.
+			} elseif ( str_contains( $category_link, '?' ) ) {
+				// Plain permalinks, or a term_link filter that added a query string.
+				$result = add_query_arg( 'paged', $page_number, $category_link );
+			} else {
+				$result = trailingslashit( $category_link ) . user_trailingslashit( $wp_rewrite->pagination_base . '/' . $page_number, 'paged' );
+			}
 		}
 	}
 

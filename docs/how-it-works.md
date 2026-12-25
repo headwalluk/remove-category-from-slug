@@ -37,8 +37,11 @@ path without the base. Bookmarks, inbound links and search-engine rankings carry
 Yoast SEO works out its own canonical URL and caches term permalinks in its indexable tables,
 so it would keep printing `/category/<slug>/` as the canonical on category archives even though
 every other link has changed. On category archives the plugin replaces Yoast's canonical with
-the link WordPress now generates. Off category archives, and on sites without Yoast, this does
-nothing.
+the link WordPress now generates. Later pages keep their page number, so `/news/page/2/` is its
+own canonical, and query strings such as `?utm_source=` are left out.
+
+A canonical URL you have typed into Yoast for a category is kept, and so is a decision by other
+code to omit the canonical. Off category archives, and on sites without Yoast, this does nothing.
 
 ## Slug collisions
 
