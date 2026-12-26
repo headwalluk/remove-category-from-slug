@@ -24,7 +24,7 @@ few rewrite hooks, no settings, no admin UI, no telemetry, no SDKs. If a change 
 libraries, settings pages or admin notices, the scope has drifted.
 
 - **Namespace:** `Remove_Category_From_Slug` for constants and classes · **Text domain:**
-  `remove-category-from-slug` (no user-facing strings yet) · **Prefixes:** `rcfs_`, `RCFS_`
+  `remove-category-from-slug` (user-facing strings only in `views/plugin-description.php`) · **Prefixes:** `rcfs_`, `RCFS_`
 - **PHP / WordPress floor:** 8.2 / 7.2, the skill's default
 - **No build system:** no npm, no Composer, no bundler
 
@@ -82,6 +82,7 @@ Rewrite rules are flushed on activation, deactivation, and `created_category` / 
 | `functions-deprecated.php` | The `rcfs_*` callback names from before 2.0.0, until 3.0.0 |
 | `constants.php` | Namespaced constants: query var, default category base, updater repository |
 | `includes/class-github-updater.php` | The shared updater, ported from Quick 2FA. Never edit it here; see the skill's `github-updater.md` |
+| `assets/icon.svg`, `assets/banner.svg`, `views/plugin-description.php` | Shown by the updater on the Updates screen and in *View details*. The banner is generated from the icon; see the skill's `scaffold.md` |
 | `uninstall.php` | Deletes the updater's cached release transients via `Github_Updater::delete_cache()`. The plugin stores nothing else |
 
 ## Public Contracts

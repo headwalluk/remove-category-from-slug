@@ -3,7 +3,7 @@
  * Plugin Name:       Remove Category from Slug
  * Plugin URI:        https://headwall-hosting.com/plugins/remove-category-from-slug/
  * Description:       Removes the "/category/" base from category archive URLs and 301-redirects the old URLs.
- * Version:           2.0.0
+ * Version:           2.1.0
  * Requires at least: 7.2
  * Requires PHP:      8.2
  * Author:            Paul Faulkner
@@ -19,7 +19,7 @@
 // Exit if accessed directly.
 defined( 'ABSPATH' ) || die();
 
-define( 'RCFS_VERSION', '2.0.0' );
+define( 'RCFS_VERSION', '2.1.0' );
 define( 'RCFS_FILE', __FILE__ );
 define( 'RCFS_PATH', plugin_dir_path( __FILE__ ) );
 define( 'RCFS_BASENAME', plugin_basename( __FILE__ ) );

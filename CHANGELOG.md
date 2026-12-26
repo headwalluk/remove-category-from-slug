@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-26
+
+### Added
+- An icon, shown beside the plugin's updates.
+- **View details** has a banner and a fuller description: what the plugin does, and what to check before relying on it.
+
 ## [2.0.0] - 2026-12-26
 
 **For developers: the plugin's `rcfs_*` callback functions are deprecated.** They are now methods of `Remove_Category_From_Slug\Plugin`. Code that calls the old functions, or removes them with `remove_filter()` or `remove_action()`, keeps working and logs a deprecation notice when `WP_DEBUG` is on. The old names will be removed in 3.0.0. `docs/developers/hooks-and-filters.md` lists the replacements. If you have no custom code for this plugin, there is nothing to do.

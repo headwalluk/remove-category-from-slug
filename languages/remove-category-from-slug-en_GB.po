@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-26T08:50:41+00:00\n"
+"PO-Revision-Date: 2026-12-26T09:20:22+00:00\n"
 "POT-Creation-Date: 2026-11-11T18:56:24+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: Remove Category from Slug 1.1.1\n"
@@ -38,3 +38,47 @@ msgstr "Paul Faulkner"
 #: remove-category-from-slug.php:10
 msgid "https://headwall-hosting.com/a-web-guys-blog/"
 msgstr "https://headwall-hosting.com/a-web-guys-blog/"
+
+#. translators: 1: a category address with the base, 2: the same address without it
+#: views/plugin-description.php:22
+#, php-format
+msgid "Remove Category from Slug takes the category base out of your category archive addresses, so %1$s becomes %2$s. There is nothing to set up: activate it and the addresses change."
+msgstr "Remove Category from Slug takes the category base out of your category archive addresses, so %1$s becomes %2$s. There is nothing to set up: activate it and the addresses change."
+
+#: views/plugin-description.php:28
+msgid "What it does"
+msgstr "What it does"
+
+#: views/plugin-description.php:31
+msgid "Shortens the addresses of all your categories, including child categories, later pages and feeds."
+msgstr "Shortens the addresses of all your categories, including child categories, later pages and feeds."
+
+#: views/plugin-description.php:32
+msgid "Permanently redirects the old addresses to the new ones, so existing links and bookmarks keep working."
+msgstr "Permanently redirects the old addresses to the new ones, so existing links and bookmarks keep working."
+
+#: views/plugin-description.php:33
+msgid "Works with a custom category base, if you have set one on the Permalinks screen."
+msgstr "Works with a custom category base, if you have set one on the Permalinks screen."
+
+#. translators: %s: Yoast SEO, a plugin name
+#: views/plugin-description.php:36
+#, php-format
+msgid "Keeps the canonical URLs from %s in step with the new addresses."
+msgstr "Keeps the canonical URLs from %s in step with the new addresses."
+
+#: views/plugin-description.php:47
+msgid "Before you start"
+msgstr "Before you start"
+
+#: views/plugin-description.php:51
+msgid "Check that no category shares its slug with a page. Both would want the same address, and the category wins, so visitors would no longer reach the page. Rename one of them first."
+msgstr "Check that no category shares its slug with a page. Both would want the same address, and the category wins, so visitors would no longer reach the page. Rename one of them first."
+
+#: views/plugin-description.php:56
+msgid "If you deactivate the plugin later, the original addresses come back and links to the short ones can stop working."
+msgstr "If you deactivate the plugin later, the original addresses come back and links to the short ones can stop working."
+
+#: views/plugin-description.php:59
+msgid "Read the documentation"
+msgstr "Read the documentation"
