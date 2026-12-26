@@ -19,7 +19,8 @@ See [Updates](../updates.md).
 
 The plugin hooks named global functions, so any of them can be removed with
 `remove_filter()` / `remove_action()`. For example, to keep Yoast SEO's own canonical on
-category archives:
+category archives, add this to a must-use plugin or a plugin of your own. In a theme it runs too
+late, because `plugins_loaded` has already fired:
 
 ```php
 add_action( 'plugins_loaded', 'my_site_keep_yoast_canonical' );
@@ -35,6 +36,7 @@ function my_site_keep_yoast_canonical(): void {
 | Hook | Callback |
 |------|----------|
 | `init` | `rcfs_override_permastruct` |
+| `init` | `rcfs_load_textdomain` |
 | `category_rewrite_rules` | `rcfs_category_rewrite_rules` |
 | `query_vars` | `rcfs_register_query_vars` |
 | `request` | `rcfs_redirect_old_urls` |

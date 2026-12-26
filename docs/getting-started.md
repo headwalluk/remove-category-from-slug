@@ -20,7 +20,7 @@ ones redirect.
 Open a category archive from your site's menu or a post. The URL should have no `/category/` in it.
 Then add `/category/` back in by hand: you should be redirected to the shorter URL.
 
-If a category shows the wrong page, look for a page with the same slug. See
+If a page starts showing a category archive instead, the page and the category have the same slug. See
 [slug collisions](how-it-works.md#slug-collisions).
 
 ## Next steps

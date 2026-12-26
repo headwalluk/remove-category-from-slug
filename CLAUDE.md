@@ -9,6 +9,13 @@ templates, logging, comments, public-contract rules, testing, release and the Gi
 Load it before working on this plugin. This file holds only what is specific to Remove Category
 from Slug.
 
+## Project tracking
+
+This repo is tracked in HISP Projects, project 55. Use the `hisp-projects` skill: read the
+bundle at the start of a session, keep items ticked as work lands, and edit planning pages in HISP
+rather than in files. `dev-notes/` holds only the test harnesses, logs and scratch notes, and the
+archived tracker.
+
 ## Project Overview
 
 Remove Category from Slug removes the `/category/` base from category archive URLs
@@ -103,9 +110,7 @@ Follow the skill's `release.md` (public). The version lives in the `Version:` he
 - `docs/how-it-works.md`, `docs/updates.md`: site owners and self-hosters
 - `docs/developers/hooks-and-filters.md`: the public extension surface
 
-`dev-notes/` (private, untracked):
-
-- `dev-notes/00-project-tracker.md`: milestones, open questions, deferred work
+`dev-notes/testing/` (private, untracked): the test harnesses.
 
 ## Translations
 

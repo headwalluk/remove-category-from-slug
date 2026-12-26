@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-26
+
 **Requires WordPress 7.2.** Update WordPress first. The updater in 1.1.1 and earlier doesn't check, so an older site is still shown this release: the Updates screen refuses to install it, but a background auto-update can still go through.
 
 ### Added
@@ -17,7 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The plugin and author links on the Plugins screen now go to the plugin's page and the author's page on headwall-hosting.com.
 - Minimum WordPress version raised from 6.0 to 7.2.
 - The updater checks each new release's WordPress and PHP requirements, and refuses a background auto-update the site can't run.
-- The updater no longer sends the site's address to GitHub in its user agent.
+- The updater's checks no longer send the site's address to GitHub in their user agent. WordPress still includes it when it downloads an update.
 - Each GitHub Release lists what changed in it, from this file. The release workflow's third-party actions are pinned to exact commits.
 - `SECURITY.md` now points to GitHub's private vulnerability reporting, with email as the alternative.
 - Building the rewrite rules skips anything in the category list that isn't a term, in case another plugin filters it.

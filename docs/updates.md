@@ -21,7 +21,8 @@ needs.
 - A failed lookup (network error, rate limit, a release with no zip) is cached for 1 hour, so
   an unreachable API doesn't hold up every admin page for the 10-second request timeout
 - The changelog is requested only when someone opens **View details**, then cached for 12 hours
-- All three caches are cleared after the plugin updates
+- All three caches are cleared after an update from the Plugins or Updates screen. After a background
+  auto-update they expire on their own
 
 A release that needs a newer WordPress or PHP than the site has can't be installed from the
 Updates screen, and a background auto-update to it is refused. Versions up to 1.1.1 don't make
@@ -29,16 +30,21 @@ this check before a background auto-update.
 
 ## What it sends
 
-Requests go to `api.github.com` and `raw.githubusercontent.com`, and carry nothing about your site
-or its users. The user agent is a plain `WordPress`, not WordPress's default, which includes the
-site's address. GitHub sees the server's IP address.
+Update checks go to `api.github.com` and `raw.githubusercontent.com`, and carry nothing about your
+site or its users. The user agent is a plain `WordPress`, not WordPress's default, which includes
+the site's address. GitHub sees the server's IP address.
+
+When an update is installed, WordPress itself downloads the zip from `github.com`. That request uses
+WordPress's default user agent, so it does include the site's address.
 
 ## Version numbers
 
 The installed version is read from the plugin file's `Version:` header, the value WordPress
 itself shows, and not the `RCFS_VERSION` constant. If the two disagree, the updater logs an
-error. The release workflow refuses to build a tag unless the header and the constant both match it,
-because a mismatch makes every site see an update that never goes away.
+error. A release whose header doesn't match its tag is rejected and logged, and never offered. The
+updater in 1.1.1 and earlier doesn't make that check, and would offer such a release over and over.
+The release workflow prevents both: it refuses to build a tag unless the header and the constant
+match it.
 
 ## Forcing a fresh check
 

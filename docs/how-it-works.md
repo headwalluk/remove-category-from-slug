@@ -13,8 +13,8 @@ to `/<slug>/`:
 ## Generated links
 
 On `init` the plugin changes the category permastruct from `category/%category%` to
-`%category%`. Everything that builds a category URL through WordPress — `get_category_link()`,
-menus, widgets, sitemaps — produces the bare-slug form.
+`%category%`. Everything that builds a category URL through WordPress (`get_category_link()`,
+menus, widgets, sitemaps) produces the bare-slug form.
 
 ## Rewrite rules
 
@@ -30,7 +30,10 @@ edited or deleted, and on activation and deactivation.
 
 One more rule catches anything still under the old base (`/category/...`, or your custom
 category base if you set one under **Settings → Permalinks**) and 301-redirects it to the same
-path without the base. Bookmarks, inbound links and search-engine rankings carry over.
+path without the base, so bookmarks and inbound links keep working.
+
+The redirect drops any query string: `/category/news/?utm_source=example` goes to `/news/`. If you
+track campaigns with links to category pages, use the new URLs in them.
 
 ## Yoast SEO
 
@@ -45,12 +48,15 @@ code to omit the canonical. Off category archives, and on sites without Yoast, t
 
 ## Slug collisions
 
-A category and a page can share a slug — `news` the category and `news` the page. Without a
-base in the URL, both want `/news/`, and whichever rule WordPress matches first wins. The
-plugin does not try to resolve this: rename one of them.
+A category and a page can share a slug: `news` the category and `news` the page. Without a base in
+the URL, both want `/news/`. The category wins, because WordPress tries category rules before
+ordinary page rules, so visitors to the page see the category archive. The plugin does not try to
+resolve this: rename one of them.
 
 ## Deactivation and removal
 
 Deactivating removes the custom rules and restores WordPress's defaults, so category URLs go
-back to `/category/<slug>/`. The plugin stores no settings; deleting it removes only the
-updater's cached release data.
+back to `/category/<slug>/`. Nothing redirects the short URLs after that, so links to `/news/` can
+break. Plan redirects of your own if the site has been using them for a while.
+
+The plugin stores no settings; deleting it removes only the updater's cached release data.

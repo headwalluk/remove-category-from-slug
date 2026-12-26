@@ -1,40 +1,40 @@
 msgid ""
 msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en_GB\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: 2026-12-26T08:27:43+00:00\n"
+"POT-Creation-Date: 2026-11-11T18:56:24+00:00\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: Remove Category from Slug 1.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/remove-category-from-slug\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-11T18:56:24+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Language: en_GB\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: remove-category-from-slug\n"
+"X-Generator: WP-CLI 2.12.0\n"
 
 #. Plugin Name of the plugin
-#: remove-category-from-slug.php
+#: remove-category-from-slug.php:3
 msgid "Remove Category from Slug"
 msgstr "Remove Category from Slug"
 
+#. Plugin URI of the plugin
+#: remove-category-from-slug.php:4
+msgid "https://headwall-hosting.com/plugins/remove-category-from-slug/"
+msgstr "https://headwall-hosting.com/plugins/remove-category-from-slug/"
+
 #. Description of the plugin
-#: remove-category-from-slug.php
+#: remove-category-from-slug.php:5
 msgid "Removes the \"/category/\" base from category archive URLs and 301-redirects the old URLs."
 msgstr "Removes the \"/category/\" base from category archive URLs and 301-redirects the old URLs."
 
 #. Author of the plugin
-#: remove-category-from-slug.php
+#: remove-category-from-slug.php:9
 msgid "Paul Faulkner"
 msgstr "Paul Faulkner"
 
-#. Plugin URI of the plugin
-#: remove-category-from-slug.php
-msgid "https://headwall-hosting.com/plugins/remove-category-from-slug/"
-msgstr "https://headwall-hosting.com/plugins/remove-category-from-slug/"
-
 #. Author URI of the plugin
-#: remove-category-from-slug.php
+#: remove-category-from-slug.php:10
 msgid "https://headwall-hosting.com/a-web-guys-blog/"
 msgstr "https://headwall-hosting.com/a-web-guys-blog/"
