@@ -17,8 +17,8 @@ See [Updates](../updates.md).
 
 ## Removing the plugin's own callbacks
 
-The plugin's callbacks are methods of `Remove_Category_From_Slug\Plugin`, all attached at the
-default priority. Get the instance with `Plugin::instance()` and remove any of them with
+The plugin's callbacks are methods of `Remove_Category_From_Slug\Plugin`, attached at the default
+priority. Get the instance with `Plugin::instance()` and remove any of them with
 `remove_filter()` / `remove_action()`. For example, to keep Yoast SEO's own canonical on category
 archives, add this to a must-use plugin or a plugin of your own. In a theme it runs too late,
 because `plugins_loaded` has already fired:
@@ -49,11 +49,16 @@ function my_site_keep_yoast_canonical(): void {
 
 Flush rewrite rules (`wp rewrite flush`) after removing a rewrite-related callback.
 
+Remove `build_category_rules` only if you attach your own replacement to `category_rewrite_rules`.
+Without one, category links have no rule to match and return 404. The array your callback receives is
+empty: another method, `discard_catch_all_rules`, has already dropped WordPress's own rules, which
+would match every page and post once the category base is gone. Leave that one attached.
+
 ### Function names from before 2.0.0
 
 The old `rcfs_*` functions are deprecated and will be removed in 3.0.0. Until then, calling one runs
-the new method, and removing one from its hook removes the new method too. Both log a deprecation
-notice when `WP_DEBUG` is on.
+the new method, and removing one from its hook removes the new method too. Adding it back restores
+the method. Calling or removing one logs a deprecation notice when `WP_DEBUG` is on.
 
 ## Query var
 

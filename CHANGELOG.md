@@ -18,6 +18,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 - Redirects from old `/category/...` URLs keep the query string, so `/category/news/?utm_source=example` goes to `/news/?utm_source=example`. Since 1.0.0.
+- Old category URLs redirect on sites whose post permalinks start with fixed text. With `/blog/%postname%/`, `/blog/category/news/` now goes to `/news/`. Since 1.0.0.
+- A custom category base containing punctuation, such as `topics.v2`, no longer redirects unrelated URLs that look similar. Since 1.0.0.
+- Removing only the callback that builds the category rules no longer makes pages and posts return 404. Since 1.0.0.
 
 ## [1.2.0] - 2026-12-26
 

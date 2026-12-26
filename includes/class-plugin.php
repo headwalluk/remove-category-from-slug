@@ -59,6 +59,7 @@ class Plugin {
 		add_action( 'init', array( $this, 'load_textdomain' ) );
 
 		// Rewrite rules: list each category by name, and rebuild when one changes.
+		add_filter( 'category_rewrite_rules', array( $this, 'discard_catch_all_rules' ), PHP_INT_MIN );
 		add_filter( 'category_rewrite_rules', array( $this, 'build_category_rules' ) );
 		add_action( 'created_category', array( $this, 'flush_rules' ) );
 		add_action( 'edited_category', array( $this, 'flush_rules' ) );
@@ -124,6 +125,23 @@ class Plugin {
 	}
 
 	/**
+	 * Drop the rules core builds from the bare "%category%" struct, which match every page and post.
+	 *
+	 * Runs even when build_category_rules() has been removed or replaced.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param mixed $category_rewrite Rules built by core.
+	 * @return mixed An empty array while the category base is stripped, otherwise the rules unchanged.
+	 */
+	public function discard_catch_all_rules( mixed $category_rewrite ): mixed {
+		global $wp_rewrite;
+		$struct = $wp_rewrite->extra_permastructs['category']['struct'] ?? '';
+
+		return '%category%' === $struct ? array() : $category_rewrite;
+	}
+
+	/**
 	 * Build category rewrite rules without the "/category/" base.
 	 *
 	 * Emits root, paged and feed rules per category, joining parent slugs with "/", plus a
@@ -165,16 +183,31 @@ class Plugin {
 			$rules[ '(' . $slug . ')/?$' ] = 'index.php?category_name=$matches[1]';
 		}
 
-		$old_base = (string) get_option( 'category_base' );
-		$old_base = '' !== $old_base ? trim( $old_base, '/' ) : DEFAULT_CATEGORY_BASE;
-
-		$rules[ $old_base . '/(.*)$' ] = 'index.php?' . QUERY_VAR_REDIRECT . '=$matches[1]';
+		$rules[ preg_quote( $this->get_old_base(), '#' ) . '/(.*)$' ] = 'index.php?' . QUERY_VAR_REDIRECT . '=$matches[1]';
 
 		// Core merges these into extra_rules_top and never empties it, so a second flush in one process keeps dropped rules.
 		$wp_rewrite->extra_rules_top = array_diff_key( $wp_rewrite->extra_rules_top, array_diff_key( $this->previous_rules, $rules ) );
 		$this->previous_rules        = $rules;
 
 		return $rules;
+	}
+
+	/**
+	 * Get the path that category URLs start with when the plugin isn't active, such as "category" or "blog/category".
+	 *
+	 * @since 2.0.0
+	 *
+	 * @return string The path, without slashes at either end.
+	 */
+	private function get_old_base(): string {
+		global $wp_rewrite;
+
+		// As in core's create_initial_taxonomies(): a custom base leaves out the fixed start of the post permalinks.
+		$custom_base = trim( (string) get_option( 'category_base' ), '/' );
+		$has_front   = '' === $custom_base || $wp_rewrite->using_index_permalinks();
+		$prefix      = $has_front ? $wp_rewrite->front : $wp_rewrite->root;
+
+		return ltrim( $prefix, '/' ) . ( '' !== $custom_base ? $custom_base : DEFAULT_CATEGORY_BASE );
 	}
 
 	/**

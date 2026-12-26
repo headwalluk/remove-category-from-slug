@@ -39,34 +39,45 @@ function rcfs_get_deprecated_callbacks(): array {
 }
 
 /**
- * Attach the old names as markers, and the check that runs ahead of them.
+ * Attach the old names as markers, and the check that runs just ahead of the Plugin methods.
  *
  * @since 2.0.0
  */
 function rcfs_attach_deprecated_callbacks(): void {
 	foreach ( rcfs_get_deprecated_callbacks() as $callback ) {
 		add_filter( $callback['hook'], $callback['old_name'] );
-		add_filter( $callback['hook'], 'rcfs_honour_deprecated_removals', PHP_INT_MIN );
+		add_filter( $callback['hook'], 'rcfs_sync_deprecated_callbacks', 9 );
 	}
 }
 
 /**
- * Detach a Plugin method when its old name has been removed from the hook now running.
+ * Detach each Plugin method whose old name has been removed, and re-attach it if the old name comes back.
+ *
+ * Checks every hook, not only the one running, so a removal made early is honoured from "init" on.
  *
  * @since 2.0.0
  *
  * @param mixed $value The filtered value, or an action's first argument.
  * @return mixed The value, unchanged.
  */
-function rcfs_honour_deprecated_removals( mixed $value = null ): mixed {
-	$hook = current_filter();
+function rcfs_sync_deprecated_callbacks( mixed $value = null ): mixed {
+	static $detached = array();
 
 	foreach ( rcfs_get_deprecated_callbacks() as $callback ) {
-		$method = array( Plugin::instance(), $callback['method'] );
+		$hook         = $callback['hook'];
+		$key          = $hook . ' ' . $callback['method'];
+		$method       = array( Plugin::instance(), $callback['method'] );
+		$old_priority = has_filter( $hook, $callback['old_name'] );
 
-		if ( $hook === $callback['hook'] && false === has_filter( $hook, $callback['old_name'] ) && false !== has_filter( $hook, $method ) ) {
+		if ( false === $old_priority && false !== has_filter( $hook, $method ) ) {
 			remove_filter( $hook, $method );
+			$detached[ $key ] = true;
 			_deprecated_function( esc_html( $callback['old_name'] ), '2.0.0', esc_html( Plugin::class . '::' . $callback['method'] ) );
+		} elseif ( false !== $old_priority && isset( $detached[ $key ] ) ) {
+			add_filter( $hook, $method, $old_priority, 'wpseo_canonical' === $hook ? 2 : 1 );
+			unset( $detached[ $key ] );
+		} else {
+			// In step already.
 		}
 	}
 
