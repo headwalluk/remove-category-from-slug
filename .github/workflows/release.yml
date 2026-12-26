@@ -13,8 +13,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Third-party actions are pinned to a commit SHA, with the release it is as a comment.
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Get version from tag
         id: get_version
@@ -30,8 +33,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          # The updater compares the header version against the tag, so all three must agree
-          # or sites see a permanent phantom update. See docs/updates.md.
+          # A header and constant that disagree make the updater advertise
+          # a permanent phantom update, so refuse to build.
           HEADER_VERSION=$(sed -n 's/^ \* Version:[[:space:]]*\(.*\)$/\1/p' remove-category-from-slug.php | head -1 | tr -d '[:space:]')
           CONSTANT_VERSION=$(sed -n "s/^define( 'RCFS_VERSION', '\(.*\)' );[[:space:]]*$/\1/p" remove-category-from-slug.php | head -1 | tr -d '[:space:]')
 
@@ -68,35 +71,33 @@ jobs:
           cp remove-category-from-slug-${{ steps.get_version.outputs.version }}.zip remove-category-from-slug.zip
           cd ..
 
-      - name: Upload versioned zip as artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: remove-category-from-slug-${{ steps.get_version.outputs.version }}
-          path: build/remove-category-from-slug-${{ steps.get_version.outputs.version }}.zip
+      - name: Write release notes
+        # The version's CHANGELOG.md section. The updater shows these notes in the
+        # plugin's "View details" panel, so an empty section fails the build.
+        env:
+          TAG_VERSION: ${{ steps.get_version.outputs.version }}
+        run: |
+          set -euo pipefail
 
-      - name: Upload generic zip as artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: remove-category-from-slug
-          path: build/remove-category-from-slug.zip
+          awk -v heading="## [${TAG_VERSION}]" '
+            /^## / { in_section = ( index( $0, heading ) == 1 ); next }
+            in_section { print }
+          ' CHANGELOG.md > build/release-notes.md
+
+          if ! grep -q '[^[:space:]]' build/release-notes.md; then
+            echo "::error::CHANGELOG.md has no notes under ${TAG_VERSION}."
+            exit 1
+          fi
+
+          printf '\n---\n\nNew installs: download `remove-category-from-slug.zip` below and upload it at Plugins → Add New → Upload Plugin. Earlier versions are listed in [CHANGELOG.md](https://github.com/%s/blob/main/CHANGELOG.md).\n' "${GITHUB_REPOSITORY}" >> build/release-notes.md
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
+          fail_on_unmatched_files: true
           files: |
             build/remove-category-from-slug-${{ steps.get_version.outputs.version }}.zip
             build/remove-category-from-slug.zip
-          body: |
-            **Remove Category from Slug v${{ steps.get_version.outputs.version }}**
-
-            Removes the "/category/" base from category archive URLs and 301-redirects the old URLs.
-
-            Download `remove-category-from-slug.zip` and install via WordPress admin (Plugins → Add New → Upload Plugin), or upload to your `wp-content/plugins/` directory.
-
-            Sites running 1.1.0 or later will receive this update automatically via the in-plugin GitHub updater.
-
-            See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for full release notes.
+          body_path: build/release-notes.md
           draft: false
           prerelease: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

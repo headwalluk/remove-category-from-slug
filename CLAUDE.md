@@ -18,7 +18,7 @@ libraries, settings pages or admin notices, the scope has drifted.
 
 - **Namespace:** `Remove_Category_From_Slug` for constants and classes · **Text domain:**
   `remove-category-from-slug` (no user-facing strings yet) · **Prefixes:** `rcfs_`, `RCFS_`
-- **PHP / WordPress floor:** 8.2 / 6.9, the skill's default
+- **PHP / WordPress floor:** 8.2 / 7.2, the skill's default
 - **No build system:** no npm, no Composer, no bundler
 
 **Global functions, by contract.** The hook callbacks are global `rcfs_*` functions in the main
@@ -30,8 +30,9 @@ WPML support and branches for old WordPress versions are omitted on purpose.
 
 ## Testing
 
-There are no harnesses in `dev-notes/testing/` yet (see `dev-notes/00-project-tracker.md`).
-Until there are, exercise behaviour against the dev site with WP-CLI and curl:
+Harnesses are in `dev-notes/testing/`, run with `wp eval-file`. `test-yoast-canonical.php` creates
+temporary categories, fetches pages over HTTP and removes them, so don't run it alongside another.
+The rest is checked against the dev site with WP-CLI and curl:
 
 ```bash
 SITE_URL=$(wp option get home)
@@ -82,7 +83,7 @@ The skill's `public-contracts.md` has the rules. This plugin's contracts:
 | `rcfs_updater_enabled` filter | renamed or removed |
 | `category_redirect` query var | renamed. It is public, so it also arrives from query strings |
 | Generated URLs (`/<parent>/<child>/`, paged, feed) | changed. Every inbound link and search ranking depends on them |
-| Transient keys `remove_category_from_slug_github_release`, `remove_category_from_slug_github_failed` | the plugin slug changes, or the updater's naming scheme does; old caches are orphaned. Named `rcfs_github_*` in 1.1.0 |
+| Transient keys `remove_category_from_slug_github_release`, `_failed` and `_changelog` | the plugin slug changes, or the updater's naming scheme does; old caches are orphaned. Named `rcfs_github_*` in 1.1.0 |
 
 ### Where the Plugin Runs
 

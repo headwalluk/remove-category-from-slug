@@ -2,7 +2,8 @@
 
 ## `rcfs_updater_enabled`
 
-Whether the GitHub updater checks for new releases. Since 1.1.0.
+Whether the GitHub updater checks for new releases. Returning `false` also withdraws an update
+already found. Since 1.1.0.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -21,9 +22,14 @@ The plugin hooks named global functions, so any of them can be removed with
 category archives:
 
 ```php
-add_action( 'plugins_loaded', function () {
+add_action( 'plugins_loaded', 'my_site_keep_yoast_canonical' );
+
+/**
+ * Keep Yoast SEO's own canonical on category archives.
+ */
+function my_site_keep_yoast_canonical(): void {
 	remove_filter( 'wpseo_canonical', 'rcfs_filter_yoast_canonical' );
-} );
+}
 ```
 
 | Hook | Callback |

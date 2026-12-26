@@ -6,14 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-**Requires WordPress 6.9.** Sites below it are not offered this update.
+**Requires WordPress 7.2.** Update WordPress first. The updater in 1.1.1 and earlier doesn't check, so an older site is still shown this release: the Updates screen refuses to install it, but a background auto-update can still go through.
 
 ### Added
 - The plugin loads its translations from `languages/`, with a British English (`en_GB`) translation of the plugin header.
+- **View details** and the auto-updates link are always shown in the plugin's row on the Plugins screen, not only while an update is waiting. The panel's changelog tab lists the ten newest versions.
+- `docs/getting-started.md`, with the requirements and installation steps that were in the README.
 
 ### Changed
 - The plugin and author links on the Plugins screen now go to the plugin's page and the author's page on headwall-hosting.com.
-- Minimum WordPress version raised from 6.0 to 6.9.
+- Minimum WordPress version raised from 6.0 to 7.2.
+- The updater checks each new release's WordPress and PHP requirements, and refuses a background auto-update the site can't run.
+- The updater no longer sends the site's address to GitHub in its user agent.
+- Each GitHub Release lists what changed in it, from this file. The release workflow's third-party actions are pinned to exact commits.
+- `SECURITY.md` now points to GitHub's private vulnerability reporting, with email as the alternative.
 - Building the rewrite rules skips anything in the category list that isn't a term, in case another plugin filters it.
 - `CLAUDE.md` now follows the shared Headwall plugin conventions and holds only what is specific to this plugin.
 
@@ -23,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - When other code returns `false` from `wpseo_canonical` to omit the canonical, the plugin no longer puts one back on category archives. Since 1.0.1.
 - Paged category archives work on sites that change WordPress's pagination base from `page`. Since 1.0.0.
 - Deactivating the plugin no longer makes posts and pages return 404 until the permalinks are next saved. Since 1.0.0.
+- Turning the updater off with `rcfs_updater_enabled` now withdraws an update that had already been found. Since 1.1.0.
 - Deleting several categories in one request no longer leaves rewrite rules behind for the deleted ones. Since 1.0.0.
 
 ### Removed

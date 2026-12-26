@@ -28,3 +28,16 @@ wp-config.php
 # client site names and unredacted diagnostics. Backed up with the dev site,
 # and blocked from remote access by dev-notes/.htaccess.
 dev-notes/
+
+# Working copies of the project's HISP planning pages. Never published.
+.hisp/
+
+# External code-analysis results, written by OpenAI Codex. Never published: a report
+# may describe an unfixed vulnerability. Blocked by code-analysis/.htaccess.
+code-analysis/
+
+# Emacs: Projectile project marker, backup, lock and auto-save files
+.projectile
+*~
+.#*
+\#*#
