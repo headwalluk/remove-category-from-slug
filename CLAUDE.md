@@ -28,10 +28,9 @@ libraries, settings pages or admin notices, the scope has drifted.
 - **PHP / WordPress floor:** 8.2 / 7.2, the skill's default
 - **No build system:** no npm, no Composer, no bundler
 
-**Global functions, by contract.** The hook callbacks are global `rcfs_*` functions in the main
-file, not namespaced as the skill expects. They are documented as removable with
-`remove_filter()` (`docs/developers/hooks-and-filters.md`), so their names are a public contract.
-Keep them where they are; new code goes in the namespace.
+**Deprecated global functions.** Before 2.0.0 the callbacks were global `rcfs_*` functions, documented
+as removable with `remove_filter()`. `functions-deprecated.php` keeps the old names working until
+3.0.0. Add nothing to it; new code goes in the namespace.
 
 WPML support and branches for old WordPress versions are omitted on purpose.
 
@@ -48,7 +47,7 @@ wp rewrite flush
 wp rewrite list --match="/${CATEGORY_SLUG}/"
 curl -sk -o /dev/null -w '%{http_code} %{redirect_url}\n' "${SITE_URL}/category/${CATEGORY_SLUG}/"
 curl -sk -o /dev/null -w '%{http_code}\n' "${SITE_URL}/?category_redirect%5B%5D=x"   # must not be 500
-wp eval 'var_dump( rcfs_filter_yoast_canonical( null ) );'                                         # defensive path
+wp eval 'var_dump( Remove_Category_From_Slug\Plugin::instance()->filter_yoast_canonical( null ) );' # defensive path
 ```
 
 Reset any state you touch (`wp transient delete remove_category_from_slug_github_release`).
@@ -58,14 +57,17 @@ Reset any state you touch (`wp transient delete remove_category_from_slug_github
 ### Entry Point
 
 `remove-category-from-slug.php` defines `RCFS_VERSION`, `RCFS_FILE`, `RCFS_PATH` and
-`RCFS_BASENAME`, loads `constants.php`, registers the hooks and holds the `rcfs_` callbacks. The
-GitHub updater is constructed there, on admin, cron and WP-CLI requests only.
+`RCFS_BASENAME`, loads the other files, and holds only the activation, deactivation and run
+functions. The GitHub updater is constructed there, on admin, cron and WP-CLI requests only.
+
+`Plugin::run()` attaches every hook as the main file loads. Don't defer it to `plugins_loaded` or
+`init`: on activation both have already fired, and the flush would save WordPress's own rules.
 
 ### Hook Strategy
 
 1. **`init` → override the category permastruct.** `$wp_rewrite->extra_permastructs['category']['struct'] = '%category%'` makes `get_category_link()` return the bare slug.
 2. **`category_rewrite_rules` → rebuild rules per category.** Three rules per category (root, paged, feed) on the bare slug, with parent slugs joined by `/` via `get_category_parents()`.
-3. **301 redirect for old URLs.** A catch-all rule maps `/<old_base>/(.*)` to the `category_redirect` query var; the `request` filter redirects it with `wp_safe_redirect()`.
+3. **301 redirect for old URLs.** A catch-all rule maps `/<old_base>/(.*)` to the `category_redirect` query var; the `request` filter redirects it with `wp_safe_redirect()`, keeping the visitor's query string.
 4. **`wpseo_canonical`:** on category archives, replaces Yoast SEO's cached `/category/` canonical with `get_category_link()` plus the page number. A custom canonical or `false` is left alone.
 5. **`init` → load the text domain.**
 
@@ -75,7 +77,9 @@ Rewrite rules are flushed on activation, deactivation, and `created_category` / 
 
 | File | Purpose |
 |------|---------|
-| `remove-category-from-slug.php` | Plugin header, version constant, hook registration, rewrite/redirect/canonical callbacks |
+| `remove-category-from-slug.php` | Plugin header, constants, loading, activation and deactivation |
+| `includes/class-plugin.php` | `Plugin::run()` wires every hook; the rewrite, redirect and canonical callbacks |
+| `functions-deprecated.php` | The `rcfs_*` callback names from before 2.0.0, until 3.0.0 |
 | `constants.php` | Namespaced constants: query var, default category base, updater repository |
 | `includes/class-github-updater.php` | The shared updater, ported from Quick 2FA. Never edit it here; see the skill's `github-updater.md` |
 | `uninstall.php` | Deletes the updater's cached release transients via `Github_Updater::delete_cache()`. The plugin stores nothing else |
@@ -86,7 +90,8 @@ The skill's `public-contracts.md` has the rules. This plugin's contracts:
 
 | Contract | Breaks when |
 |----------|-------------|
-| `rcfs_*` callback names | renamed. Sites may `remove_filter()` them (see `docs/developers/hooks-and-filters.md`) |
+| `Plugin::instance()`, and the callback method names and priorities | renamed or changed. Sites may `remove_filter()` them (see `docs/developers/hooks-and-filters.md`) |
+| The old `rcfs_*` callback names | removed before 3.0.0 |
 | `rcfs_updater_enabled` filter | renamed or removed |
 | `category_redirect` query var | renamed. It is public, so it also arrives from query strings |
 | Generated URLs (`/<parent>/<child>/`, paged, feed) | changed. Every inbound link and search ranking depends on them |

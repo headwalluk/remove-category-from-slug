@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-26
+
+**For developers: the plugin's `rcfs_*` callback functions are deprecated.** They are now methods of `Remove_Category_From_Slug\Plugin`. Code that calls the old functions, or removes them with `remove_filter()` or `remove_action()`, keeps working and logs a deprecation notice when `WP_DEBUG` is on. The old names will be removed in 3.0.0. `docs/developers/hooks-and-filters.md` lists the replacements. If you have no custom code for this plugin, there is nothing to do.
+
+### Changed
+- The main plugin file now only loads the plugin. The hooks and callbacks are in `includes/class-plugin.php`. Category URLs and rewrite rules are the same as in 1.2.0.
+
+### Deprecated
+- `rcfs_flush_rules()`, `rcfs_load_textdomain()`, `rcfs_override_permastruct()`, `rcfs_category_rewrite_rules()`, `rcfs_register_query_vars()`, `rcfs_redirect_old_urls()` and `rcfs_filter_yoast_canonical()`. Use the methods of `Plugin` instead.
+
+### Fixed
+- Redirects from old `/category/...` URLs keep the query string, so `/category/news/?utm_source=example` goes to `/news/?utm_source=example`. Since 1.0.0.
+
 ## [1.2.0] - 2026-12-26
 
 **Requires WordPress 7.2.** Update WordPress first. The updater in 1.1.1 and earlier doesn't check, so an older site is still shown this release: the Updates screen refuses to install it, but a background auto-update can still go through.

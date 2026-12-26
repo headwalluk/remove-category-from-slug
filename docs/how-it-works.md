@@ -32,8 +32,8 @@ One more rule catches anything still under the old base (`/category/...`, or you
 category base if you set one under **Settings → Permalinks**) and 301-redirects it to the same
 path without the base, so bookmarks and inbound links keep working.
 
-The redirect drops any query string: `/category/news/?utm_source=example` goes to `/news/`. If you
-track campaigns with links to category pages, use the new URLs in them.
+The redirect keeps any query string: `/category/news/?utm_source=example` goes to
+`/news/?utm_source=example`.
 
 ## Yoast SEO
 
